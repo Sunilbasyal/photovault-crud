@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhotoVault • Upload</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><span class="logo"></span> PhotoVault</a>
+
+      <a class="link" href="index.html">Browse</a>
+      <a class="link" href="upload.html">Upload</a>
+      <a class="link" href="profile.html">Profile</a>
+      <a class="link" href="info.html">Info</a>
+
+      <div class="spacer"></div>
+      <div id="navUser"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between; align-items:flex-end">
+        <div>
+          <h2 style="margin:0 0 6px">Upload a Photo</h2>
+          <p class="muted" style="margin:0">
+            This uploads the image to Azure Blob Storage and saves metadata to Azure Cosmos DB.
+          </p>
+        </div>
+        <a class="btn" href="index.html">Back to Gallery</a>
+      </div>
+
+      <div class="upload-layout">
+        <div>
+          <div id="drop" class="dropzone-lg">
+            <input id="file" type="file" accept="image/*" hidden />
+
+            <div id="dropEmpty" class="drop-empty">
+              <div class="drop-icon">⬆️</div>
+              <div class="drop-title">Drag & drop your photo here</div>
+              <div class="muted">or click to choose a file</div>
+            </div>
+
+            <div id="dropPreview" class="drop-preview" style="display:none">
+              <img id="previewImg" alt="Preview" />
+            </div>
+          </div>
+
+          <div class="upload-meta">
+            <div class="muted">Selected file</div>
+            <div id="fileInfo" class="file-info">No photo selected</div>
+
+            <div class="row" style="margin-top:10px">
+              <button id="removeBtn" class="btn danger" type="button" disabled>Remove photo</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="uploadForm" class="form" style="max-width:none">
+          <div>
+            <div class="muted" style="margin-bottom:6px">Title</div>
+            <input id="title" class="input" placeholder="e.g., My Holiday Photo" />
+          </div>
+
+          <div>
+            <div class="muted" style="margin-bottom:6px">Description</div>
+            <textarea id="description" class="input" placeholder="Write a short description..."></textarea>
+          </div>
+
+          <div>
+            <div class="muted" style="margin-bottom:6px">Tags</div>
+            <input id="tags" class="input" placeholder="e.g., travel, family, summer" />
+            <div class="help">Separate tags with commas. Maximum 12 tags.</div>
+          </div>
+
+          <button id="uploadBtn" class="btn success" type="submit" disabled>Upload Photo</button>
+          <div id="msg" class="help"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AZURE_BLOB_BASE_URL = "https://photovaultbasyal123.blob.core.windows.net";
+    const AZURE_BLOB_SAS = "sv=2024-11-04&ss=b&srt=sco&sp=rwactfx&se=2026-05-01T08:09:55Z&st=2026-03-31T21:00:00Z&spr=https&sig=U0ZI%2Fr7LDWXCZmKR1x7Ow1gvIEWMUlVIuh4nW4prAEc%3D";
+    const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+    const drop = document.getElementById("drop");
+    const fileInput = document.getElementById("file");
+    const dropEmpty = document.getElementById("dropEmpty");
+    const dropPreview = document.getElementById("dropPreview");
+    const previewImg = document.getElementById("previewImg");
+    const fileInfo = document.getElementById("fileInfo");
+    const removeBtn = document.getElementById("removeBtn");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const uploadForm = document.getElementById("uploadForm");
+    const msg = document.getElementById("msg");
+
+    let selectedFile = null;
+
+    function showMessage(text, isError = false) {
+      msg.textContent = text;
+      msg.style.color = isError ? "#ff4d4f" : "#22c55e";
+    }
+
+    function resetFile() {
+      selectedFile = null;
+      fileInput.value = "";
+      previewImg.src = "";
+      dropPreview.style.display = "none";
+      dropEmpty.style.display = "flex";
+      fileInfo.textContent = "No photo selected";
+      removeBtn.disabled = true;
+      uploadBtn.disabled = true;
+      showMessage("");
+    }
+
+    function setFile(file) {
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        showMessage("Please select an image file.", true);
+        return;
+      }
+
+      if (file.size > MAX_IMAGE_SIZE) {
+        showMessage("Image is too large. Maximum size is 5 MB.", true);
+        return;
+      }
+
+      selectedFile = file;
+      fileInfo.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      removeBtn.disabled = false;
+      uploadBtn.disabled = false;
+      showMessage("");
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        dropEmpty.style.display = "none";
+        dropPreview.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    drop.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", (e) => {
+      setFile(e.target.files[0]);
+    });
+
+    drop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      drop.classList.add("dragover");
+    });
+
+    drop.addEventListener("dragleave", () => {
+      drop.classList.remove("dragover");
+    });
+
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) {
+        setFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    removeBtn.addEventListener("click", resetFile);
+
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (!selectedFile) {
+        showMessage("Please choose a photo first.", true);
+        return;
+      }
+
+      const title = document.getElementById("title").value.trim();
+      const description = document.getElementById("description").value.trim();
+      const tags = document.getElementById("tags").value
+        .split(",")
+        .map(tag => tag.trim())
+        .filter(Boolean)
+        .slice(0, 12);
+
+      try {
+        uploadBtn.disabled = true;
+        showMessage("Uploading image to Azure Blob Storage...");
+
+        const blobName = `${Date.now()}-${selectedFile.name}`;
+        const uploadUrl = `${AZURE_BLOB_BASE_URL}/images/${encodeURIComponent(blobName)}?${AZURE_BLOB_SAS}`;
+
+        const blobResponse = await fetch(uploadUrl, {
+          method: "PUT",
+          headers: {
+            "x-ms-blob-type": "BlockBlob",
+            "Content-Type": selectedFile.type
+          },
+          body: selectedFile
+        });
+
+        if (!blobResponse.ok) {
+          throw new Error("Blob upload failed");
+        }
+
+        const imageUrl = `${AZURE_BLOB_BASE_URL}/images/${encodeURIComponent(blobName)}`;
+
+        showMessage("Saving metadata to Cosmos DB...");
+
+        const metadataResponse = await fetch("http://localhost:3000/savePhoto", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            title,
+            description,
+            tags,
+            fileName: selectedFile.name,
+            blobName,
+            blobUrl: imageUrl,
+            size: selectedFile.size,
+            contentType: selectedFile.type
+          })
+        });
+
+        if (!metadataResponse.ok) {
+          throw new Error("Metadata save failed");
+        }
+
+        showMessage("Photo uploaded successfully and metadata saved to Cosmos DB.");
+        uploadForm.reset();
+        resetFile();
+      } catch (error) {
+        console.error(error);
+        showMessage("Upload failed. Please check your SAS token, backend server, and Cosmos DB connection.", true);
+        uploadBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhotoVault • Info</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><span class="logo"></span> PhotoVault</a>
+      <a class="link" href="index.html">Browse</a>
+      <a class="link" href="upload.html">Upload</a>
+      <a class="link" href="profile.html">Profile</a>
+      <a class="link" href="info.html">Info</a>
+      <div class="spacer"></div>
+      <div id="navUser"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Information</h1>
+      <p>
+        PhotoVault is a photo-only demo: register/login, upload photos, browse gallery,
+        search by metadata, edit metadata, and delete your own photos.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin:0 0 10px;">Main Features</h2>
+      <ul style="color:var(--muted); line-height:1.8; margin:0; padding-left:18px;">
+        <li>User registration and login</li>
+        <li>Upload photos only</li>
+        <li>Browse and search photos</li>
+        <li>Edit photo metadata</li>
+        <li>Profile page shows “My Photos”</li>
+        <li>Delete photos (owner only)</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin:0 0 10px;">Metadata Stored</h2>
+      <ul style="color:var(--muted); line-height:1.8; margin:0; padding-left:18px;">
+        <li>Title</li>
+        <li>Description</li>
+        <li>Tags</li>
+        <li>File name</li>
+        <li>Content type</li>
+        <li>File size</li>
+        <li>Owner name</li>
+        <li>Created and updated dates</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin:0 0 10px;">Important Note</h2>
+      <p class="muted" style="margin:0; line-height:1.7;">
+        <p>
+Photo metadata is stored using Azure Cosmos DB and images are hosted using Azure Blob Storage.
+</p>
+      </p>
+    </div>
+
+    <div class="footer">PhotoVault • Information Page</div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

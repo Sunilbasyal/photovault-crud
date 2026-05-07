@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhotoVault • Edit Metadata</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><span class="logo"></span> PhotoVault</a>
+      <a class="link" href="index.html">Browse</a>
+      <a class="link" href="upload.html">Upload</a>
+      <a class="link" href="profile.html">Profile</a>
+      <a class="link" href="info.html">Info</a>
+      <div class="spacer"></div>
+      <div id="navUser"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between; align-items:flex-end">
+        <div>
+          <h2 style="margin:0 0 6px">Edit Photo Metadata</h2>
+          <p class="muted" style="margin:0">Change title, description, and tags.</p>
+        </div>
+        <a class="btn" href="index.html">Back</a>
+      </div>
+
+      <div class="upload-layout">
+        <div>
+          <div class="preview">
+            <img id="previewImg" alt="" />
+          </div>
+        </div>
+
+        <form id="editForm" class="form" style="max-width:none">
+          <div>
+            <div class="muted" style="margin-bottom:6px">Title</div>
+            <input id="title" class="input" />
+          </div>
+
+          <div>
+            <div class="muted" style="margin-bottom:6px">Description</div>
+            <textarea id="description" class="input"></textarea>
+          </div>
+
+          <div>
+            <div class="muted" style="margin-bottom:6px">Tags</div>
+            <input id="tags" class="input" placeholder="e.g., travel, beach, summer" />
+          </div>
+
+          <button class="btn primary" type="submit">Save Changes</button>
+          <div id="msg" class="help"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="./db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
